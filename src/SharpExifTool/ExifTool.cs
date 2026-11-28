@@ -165,8 +165,10 @@ namespace SharpExifTool
             {
                 var line = _reader.ReadLine();
 
+                if (line == null)
+                    throw new ApplicationException($"ExifTool exited unexpectedly. Make sure '{_exifToolBin}' and its supporting files are deployed correctly.");
                 if (line.StartsWith("{ready")) break;
-                if (line[0] == '-')
+                if (line.Length > 0 && line[0] == '-')
                 {
                     int eq = line.IndexOf('=');
                     if (eq > 1)

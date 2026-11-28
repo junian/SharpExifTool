@@ -18,4 +18,24 @@
     </ItemGroup>
   </Target>
 
+  <!--
+    When a RuntimeIdentifier is set (e.g. MAUI on Windows always builds for win-x64/win-x86),
+    NuGet native assets are flattened into the output root. ExifTool for Windows needs
+    its exiftool_files folder next to exiftool.exe, so flattening breaks it: the process
+    exits immediately and every call fails. Keep the package layout instead, which is the
+    first location SharpExifTool probes at runtime.
+  -->
+  <Target Name="SharpExifToolPreserveNativeAssetLayout"
+          AfterTargets="ResolvePackageAssets"
+          Condition="'$(RuntimeIdentifier)' != '' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) != 'maccatalyst'">
+    <ItemGroup>
+      <NativeCopyLocalItems Update="@(NativeCopyLocalItems)"
+                            Condition="'%(NativeCopyLocalItems.NuGetPackageId)' == 'SharpExifTool' And '%(NativeCopyLocalItems.PathInPackage)' != ''">
+        <!-- DestinationSubPath is used for publish; DestinationSubDirectory for the build output copy. -->
+        <DestinationSubPath>%(NativeCopyLocalItems.PathInPackage)</DestinationSubPath>
+        <DestinationSubDirectory>$([System.IO.Path]::GetDirectoryName('%(NativeCopyLocalItems.PathInPackage)'))\</DestinationSubDirectory>
+      </NativeCopyLocalItems>
+    </ItemGroup>
+  </Target>
+
 </Project>
