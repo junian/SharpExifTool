@@ -145,11 +145,11 @@ Alternatively, you can download it from the [official website](https://exiftool.
 │   │           ├── lib
 │   │           ├── perl-Image-ExifTool.spec
 │   │           └── t
-│   ├── win-x64
+│   ├── win
 │   │   └── native
 │   │       └── exiftool
 │   │           └── exiftool.exe
-│   └── win-x86
+│   └── win-x64
 │       └── native
 │           └── exiftool
 │               └── exiftool.exe

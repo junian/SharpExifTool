@@ -47,7 +47,7 @@ public class ExifToolUnitTest
 
         var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
         var runtimeIdentifier = isWindows
-            ? (Environment.Is64BitProcess ? "win-x64" : "win-x86")
+            ? (RuntimeInformation.ProcessArchitecture == Architecture.X64 ? "win-x64" : "win")
             : "unix";
         var path = Path.Combine(
             currentDir,

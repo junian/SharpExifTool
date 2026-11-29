@@ -2,6 +2,8 @@ SharpExifTool Release Notes
 
 13.64.0.4 - 2026-11-29
 * Fixed: ExifTool failed to start in apps built for a specific runtime identifier, such as .NET MAUI on Windows. The bundled ExifTool files were flattened into the output directory, so exiftool.exe could not find its exiftool_files folder. They now keep the runtimes/{rid}/native/exiftool layout in both build and publish output.
+* Fixed: Apps built for Windows runtimes without a bundled ExifTool, such as win-arm64, now get ExifTool.
+* Changed: The 32-bit Windows ExifTool moved from runtimes/win-x86/native/exiftool to runtimes/win/native/exiftool, so it serves win-x86 and every other Windows runtime without its own folder. The executable is resolved from runtimes/{rid}/native/exiftool, then runtimes/win/native/exiftool.
 * Fixed: ExtractAllMetadata now throws an ApplicationException with the ExifTool path when ExifTool exits unexpectedly, instead of a NullReferenceException.
 
 13.64.0.3 - 2026-11-26

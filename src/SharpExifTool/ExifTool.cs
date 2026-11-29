@@ -32,24 +32,49 @@ namespace SharpExifTool
                 throw new InvalidOperationException();
 
             var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-            var runtimeIdentifier = isWindows
-                ? (Environment.Is64BitProcess ? "win-x64" : "win-x86")
-                : "unix";
             var executable = isWindows ? "exiftool.exe" : "exiftool";
-            var runtimePath = Path.Combine(currentDir, "runtimes", runtimeIdentifier, "native", "exiftool", executable);
 
-            // Native assets are flattened into the output directory for RID-specific builds.
-            var flattenedPath = Path.Combine(currentDir, executable);
-            var flattenedExifToolPath = Path.Combine(currentDir, "exiftool", executable);
+            // Most specific runtime first. "win" holds the 32-bit Windows build and serves every
+            // Windows architecture without its own folder (e.g. win-arm64, via emulation).
+            var runtimeIdentifiers = isWindows
+                ? new[] { GetWindowsRuntimeIdentifier(), "win" }
+                : new[] { "unix" };
 
-            if (File.Exists(runtimePath))
-                return runtimePath;
-            if (File.Exists(flattenedPath))
-                return flattenedPath;
-            if (File.Exists(flattenedExifToolPath))
-                return flattenedExifToolPath;
+            var candidates = new List<string>();
+            foreach (var runtimeIdentifier in runtimeIdentifiers)
+            {
+                candidates.Add(Path.Combine(currentDir, "runtimes", runtimeIdentifier, "native", "exiftool", executable));
+            }
 
-            return runtimePath;
+            // Native assets are flattened into the output directory for RID-specific builds
+            // when the package's buildTransitive targets are not applied.
+            candidates.Add(Path.Combine(currentDir, executable));
+            candidates.Add(Path.Combine(currentDir, "exiftool", executable));
+
+            foreach (var candidate in candidates)
+            {
+                if (File.Exists(candidate))
+                    return candidate;
+            }
+
+            return candidates[0];
+        }
+
+        private static string GetWindowsRuntimeIdentifier()
+        {
+            switch (RuntimeInformation.ProcessArchitecture)
+            {
+                case Architecture.X64:
+                    return "win-x64";
+                case Architecture.X86:
+                    return "win-x86";
+                case Architecture.Arm64:
+                    return "win-arm64";
+                case Architecture.Arm:
+                    return "win-arm";
+                default:
+                    return Environment.Is64BitProcess ? "win-x64" : "win-x86";
+            }
         }
 
         public ExifTool(string exiftoolPath = "")

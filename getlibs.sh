@@ -41,12 +41,13 @@ echo "Download finished."
 
 echo "Extracting files ..."
 
-# Windows x86 (32-bit)
-mkdir -p runtimes/win-x86/native
-unzip -o "$DOWNLOAD_DIR"/exiftool-*_32.zip -d runtimes/win-x86
-mv runtimes/win-x86/exiftool-*_32 runtimes/win-x86/native/exiftool
-chmod -R u+w runtimes/win-x86/native/exiftool
-mv runtimes/win-x86/native/exiftool/exiftool*.exe runtimes/win-x86/native/exiftool/exiftool.exe
+# Windows (32-bit). Serves win-x86 and every other Windows RID without its own folder
+# (e.g. win-arm64, where it runs under emulation on both Windows 10 and 11 on ARM).
+mkdir -p runtimes/win/native
+unzip -o "$DOWNLOAD_DIR"/exiftool-*_32.zip -d runtimes/win
+mv runtimes/win/exiftool-*_32 runtimes/win/native/exiftool
+chmod -R u+w runtimes/win/native/exiftool
+mv runtimes/win/native/exiftool/exiftool*.exe runtimes/win/native/exiftool/exiftool.exe
 
 # Windows x64 (64-bit)
 mkdir -p runtimes/win-x64/native

@@ -36,16 +36,17 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="..\..\runtimes\win-x86\native\**\*.*"
-              Link="runtimes\win-x86\native\%(RecursiveDir)%(Filename)%(Extension)"
-              Pack="true"
-              PackagePath="runtimes\win-x86\native"
-              CopyToOutputDirectory="PreserveNewest"
-              CopyToPublishDirectory="PreserveNewest" />
         <None Include="..\..\runtimes\win-x64\native\**\*.*"
               Link="runtimes\win-x64\native\%(RecursiveDir)%(Filename)%(Extension)"
               Pack="true"
               PackagePath="runtimes\win-x64\native"
+              CopyToOutputDirectory="PreserveNewest"
+              CopyToPublishDirectory="PreserveNewest" />
+        <!-- 32-bit Windows build. Every other Windows RID (win-x86, win-arm64, ...) falls back to "win". -->
+        <None Include="..\..\runtimes\win\native\**\*.*"
+              Link="runtimes\win\native\%(RecursiveDir)%(Filename)%(Extension)"
+              Pack="true"
+              PackagePath="runtimes\win\native"
               CopyToOutputDirectory="PreserveNewest"
               CopyToPublishDirectory="PreserveNewest" />
         <None Include="..\..\runtimes\unix\native\**\*.*"
