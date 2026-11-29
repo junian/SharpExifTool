@@ -26,10 +26,9 @@ namespace SharpExifTool
 
         private static string GetDefaultExifToolPath()
         {
-            var currentDir = Path.GetDirectoryName(new System.Uri(System.Reflection.Assembly.GetExecutingAssembly().CodeBase).LocalPath);
-
-            if (string.IsNullOrWhiteSpace(currentDir))
-                throw new InvalidOperationException();
+            var baseDirs = GetBaseDirectories();
+            if (baseDirs.Count == 0)
+                throw new InvalidOperationException("Could not determine the application directory to locate ExifTool.");
 
             var isWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
             var executable = isWindows ? "exiftool.exe" : "exiftool";
@@ -41,15 +40,18 @@ namespace SharpExifTool
                 : new[] { "unix" };
 
             var candidates = new List<string>();
-            foreach (var runtimeIdentifier in runtimeIdentifiers)
+            foreach (var baseDir in baseDirs)
             {
-                candidates.Add(Path.Combine(currentDir, "runtimes", runtimeIdentifier, "native", "exiftool", executable));
-            }
+                foreach (var runtimeIdentifier in runtimeIdentifiers)
+                {
+                    candidates.Add(Path.Combine(baseDir, "runtimes", runtimeIdentifier, "native", "exiftool", executable));
+                }
 
-            // Native assets are flattened into the output directory for RID-specific builds
-            // when the package's buildTransitive targets are not applied.
-            candidates.Add(Path.Combine(currentDir, executable));
-            candidates.Add(Path.Combine(currentDir, "exiftool", executable));
+                // Native assets are flattened into the output directory for RID-specific builds
+                // when the package's buildTransitive targets are not applied.
+                candidates.Add(Path.Combine(baseDir, executable));
+                candidates.Add(Path.Combine(baseDir, "exiftool", executable));
+            }
 
             foreach (var candidate in candidates)
             {
@@ -58,6 +60,43 @@ namespace SharpExifTool
             }
 
             return candidates[0];
+        }
+
+        /// <summary>
+        /// Directories that may contain the bundled ExifTool, most specific first: the folder of
+        /// SharpExifTool.dll, then the application's base directory. The assembly folder isn't
+        /// available in single-file and Native AOT apps (CodeBase throws and Location is empty),
+        /// so AppContext.BaseDirectory, the folder of the app executable, covers those.
+        /// </summary>
+        private static List<string> GetBaseDirectories()
+        {
+            var dirs = new List<string>();
+
+            try
+            {
+                // CodeBase points at the original location even when the assembly is shadow-copied.
+                var codeBase = typeof(ExifTool).Assembly.CodeBase;
+                if (!string.IsNullOrEmpty(codeBase))
+                    AddDirectory(dirs, Path.GetDirectoryName(new Uri(codeBase).LocalPath));
+            }
+            catch (Exception)
+            {
+                // Not supported for assemblies loaded from a single-file bundle.
+            }
+
+            AddDirectory(dirs, AppContext.BaseDirectory);
+
+            return dirs;
+        }
+
+        private static void AddDirectory(List<string> dirs, string dir)
+        {
+            if (string.IsNullOrWhiteSpace(dir))
+                return;
+
+            dir = dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            if (!dirs.Any(d => string.Equals(d, dir, StringComparison.OrdinalIgnoreCase)))
+                dirs.Add(dir);
         }
 
         private static string GetWindowsRuntimeIdentifier()
